@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Productivity Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .date-display {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .data-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .export-btn, .import-btn, .clear-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .export-btn { background: #27ae60; color: white; }
+        .import-btn { background: #3498db; color: white; cursor: pointer; }
+        .clear-btn { background: #e74c3c; color: white; }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+
+        /* Stats Dashboard */
+        .stats-dashboard {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* Common Section Styles */
+        .task-manager, .pomodoro-timer, .quick-notes, 
+        .grade-calculator, .resource-library {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        .task-manager { border-left: 5px solid #3498db; }
+        .pomodoro-timer { border-left: 5px solid #e74c3c; }
+        .quick-notes { border-left: 5px solid #27ae60; }
+        .grade-calculator { border-left: 5px solid #f39c12; }
+        .resource-library { border-left: 5px solid #9b59b6; }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        /* Task Manager Styles */
+        .task-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .task-form input, .task-form select, .task-form button {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .task-form button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .task-filters {
+            margin-bottom: 15px;
+        }
+
+        .task-filters button {
+            padding: 8px 15px;
+            margin-right: 10px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .task-filters button.active {
+            background: #3498db;
+            color: white;
+        }
+
+        .task-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-item.high { border-left-color: #e74c3c; }
+        .task-item.medium { border-left-color: #f39c12; }
+        .task-item.low { border-left-color: #27ae60; }
+        .task-item.completed { opacity: 0.6; text-decoration: line-through; }
+
+        .task-actions button {
+            padding: 5px 10px;
+            margin-left: 5px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .complete-btn { background: #27ae60; color: white; }
+        .delete-btn { background: #e74c3c; color: white; }
+
+        /* Pomodoro Timer Styles */
+        .timer-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .time {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+        }
+
+        .timer-controls, .timer-modes {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .timer-controls button, .timer-modes button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #34495e;
+            color: white;
+        }
+
+        .timer-controls button:hover, .timer-modes button.active {
+            background: #3498db;
+        }
+
+        .session-stats {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* Notes Styles */
+        .notes-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .note-editor {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .note-editor input, .note-editor textarea, .note-editor select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .note-editor textarea {
+            height: 150px;
+            resize: vertical;
+        }
+
+        .note-editor button {
+            padding: 10px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .note-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #27ae60;
+        }
+
+        .note-item h4 {
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+
+        .note-item p {
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .note-meta {
+            font-size: 0.8rem;
+            color: #95a5a6;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Grade Calculator Styles */
+        .grade-input, .resource-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .grade-input input, .resource-form input, .resource-form select, .grade-input button, .resource-form button {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .grade-input button, .resource-form button {
+            background: #f39c12;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .grade-item, .resource-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grade-percentage {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: white;
+        }
+
+        .grade-a { background: #27ae60; }
+        .grade-b { background: #3498db; }
+        .grade-c { background: #f39c12; }
+        .grade-d { background: #e67e22; }
+        .grade-f { background: #e74c3c; }
+
+        .grade-stats {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        /* Resource Library Styles */
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .resource-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .resource-item a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .resource-item a:hover {
+            text-decoration: underline;
+        }
+
+        .resource-meta {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-item, .note-item, .grade-item, .resource-item {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .task-form, .grade-input, .resource-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .notes-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-controls {
+                position: static;
+                justify-content: center;
+                margin-top: 15px;
+            }
+            
+            .timer-controls, .timer-modes {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #2c3e50, #34495e);
+            }
+            
+            .dashboard {
+                background: #2c3e50;
+                color: #ecf0f1;
+            }
+            
+            .task-manager, .pomodoro-timer, .quick-notes, 
+            .grade-calculator, .resource-library {
+                background: #34495e;
+                color: #ecf0f1;
+            }
+            
+            .task-item, .note-item, .grade-item, .resource-item,
+            .grade-stats, .stat-card {
+                background: #2c3e50;
+                color: #ecf0f1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <h1>🎓 School Productivity Dashboard</h1>
+            <div class="date-display" id="currentDate"></div>
+            <div class="time-display" id="currentTime"></div>
+            <div class="data-controls">
+                <button onclick="exportAllData()" class="export-btn">📤 Export Data</button>
+                <label for="importFile" class="import-btn">
+                    📥 Import Data
+                    <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="display: none;">
+                </label>
+                <button onclick="clearAllData()" class="clear-btn">🗑️ Clear All</button>
+            </div>
+        </header>
+        
+        <main class="main-content">
+            <!-- Statistics Dashboard -->
+            <section class="stats-dashboard">
+                <h2>📈 Quick Stats</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Pending Tasks</h3>
+                        <div class="stat-number" id="pendingTasks">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Notes Created</h3>
+                        <div class="stat-number" id="totalNotes">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Avg Grade</h3>
+                        <div class="stat-number" id="averageGrade">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Focus Sessions</h3>
+                        <div class="stat-number" id="focusSessions">0</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Task Manager -->
+            <section class="task-manager">
+                <h2>📝 Task Manager</h2>
+                <div class="task-form">
+                    <input type="text" id="taskInput" placeholder="Add new assignment...">
+                    <input type="date" id="taskDate">
+                    <select id="taskPriority">
+                        <option value="low">Low Priority</option>
+                        <option value="medium" selected>Medium Priority</option>
+                        <option value="high">High Priority</option>
+                    </select>
+                    <button onclick="addTask()">Add Task</button>
+                </div>
+                <div class="task-filters">
+                    <button onclick="filterTasks('all')" class="active">All Tasks</button>
+                    <button onclick="filterTasks('high')">High Priority</button>
+                    <button onclick="filterTasks('today')">Due Today</button>
+                    <button onclick="filterTasks('active')">Active Only</button>
+                </div>
+                <div class="task-list" id="taskList"></div>
+            </section>
+
+            <!-- Pomodoro Timer -->
+            <section class="pomodoro-timer">
+                <h2>⏰ Focus Timer</h2>
+                <div class="timer-display">
+                    <div class="time" id="timerDisplay">25:00</div>
+                    <div class="timer-controls">
+                        <button onclick="startTimer()" id="startBtn">Start</button>
+                        <button onclick="pauseTimer()" id="pauseBtn">Pause</button>
+                        <button onclick="resetTimer()">Reset</button>
+                    </div>
+                </div>
+                <div class="timer-modes">
+                    <button onclick="setTimerMode('focus')" class="active">Focus (25:00)</button>
+                    <button onclick="setTimerMode('break')">Break (5:00)</button>
+                    <button onclick="setTimerMode('longBreak')">Long Break (15:00)</button>
+                </div>
+                <div class="session-stats">
+                    <p>Sessions Completed: <span id="sessionsCount">0</span></p>
+                </div>
+            </section>
+
+            <!-- Quick Notes -->
+            <section class="quick-notes">
+                <h2>📝 Quick Notes</h2>
+                <div class="notes-container">
+                    <div class="note-editor">
+                        <input type="text" id="noteTitle" placeholder="Note title...">
+                        <textarea id="noteContent" placeholder="Start typing your note..."></textarea>
+                        <select id="noteCategory">
+                            <option value="general">General</option>
+                            <option value="math">Mathematics</option>
+                            <option value="science">Science</option>
+                            <option value="history">History</option>
+                            <option value="english">English</option>
+                        </select>
+                        <button onclick="saveNote()">Save Note</button>
+                    </div>
+                    <div class="notes-list" id="notesList"></div>
+                </div>
+            </section>
+
+            <!-- Grade Calculator -->
+            <section class="grade-calculator">
+                <h2>📊 Grade Calculator</h2>
+                <div class="grade-input">
+                    <input type="text" id="subjectName" placeholder="Subject name">
+                    <input type="number" id="assignmentScore" placeholder="Score" step="0.1">
+                    <input type="number" id="totalPoints" placeholder="Total points" step="0.1">
+                    <button onclick="addGrade()">Add Grade</button>
+                </div>
+                <div class="grades-list" id="gradesList"></div>
+                <div class="grade-stats" id="gradeStats"></div>
+            </section>
+
+            <!-- Resource Library -->
+            <section class="resource-library">
+                <h2>📚 Resource Library</h2>
+                <div class="resource-form">
+                    <input type="text" id="resourceName" placeholder="Resource name">
+                    <input type="url" id="resourceUrl" placeholder="https://...">
+                    <select id="resourceType">
+                        <option value="website">Website</option>
+                        <option value="document">Document</option>
+                        <option value="video">Video</option>
+                        <option value="book">Book</option>
+                    </select>
+                    <select id="resourceSubject">
+                        <option value="general">General</option>
+                        <option value="math">Mathematics</option>
+                        <option value="science">Science</option>
+                        <option value="history">History</option>
+                        <option value="english">English</option>
+                    </select>
+                    <button onclick="addResource()">Add Resource</button>
+                </div>
+                <div class="resources-grid" id="resourcesGrid"></div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Global variables
+        let tasks = [];
+        let notes = [];
+        let grades = [];
+        let resources = [];
+        
+        // Pomodoro Timer variables
+        let timer;
+        let timeLeft = 25 * 60;
+        let isRunning = false;
+        let currentMode = 'focus';
+        let sessionsCompleted = 0;
+
+        // Initialize the dashboard
+        function initDashboard() {
+            loadAllData();
+            displayCurrentDate();
+            renderTasks();
+            updateStats();
+            renderNotes();
+            setTimerMode('focus');
+            renderGrades();
+            updateGradeStats();
+            renderResources();
+            checkDueDates();
+            
+            // Auto-save every 30 seconds
+            setInterval(autoSave, 30000);
+        }
+
+        // Data Persistence Functions
+        function loadAllData() {
+            tasks = JSON.parse(localStorage.getItem('schoolTasks')) || [];
+            notes = JSON.parse(localStorage.getItem('schoolNotes')) || [];
+            grades = JSON.parse(localStorage.getItem('schoolGrades')) || [];
+            resources = JSON.parse(localStorage.getItem('schoolResources')) || [];
+            sessionsCompleted = parseInt(localStorage.getItem('sessionsCompleted')) || 0;
+            document.getElementById('sessionsCount').textContent = sessionsCompleted;
+        }
+
+        function saveTasks() {
+            localStorage.setItem('schoolTasks', JSON.stringify(tasks));
+        }
+
+        function saveNotes() {
+            localStorage.setItem('schoolNotes', JSON.stringify(notes));
+        }
+
+        function saveGrades() {
+            localStorage.setItem('schoolGrades', JSON.stringify(grades));
+        }
+
+        function saveResources() {
+            localStorage.setItem('schoolResources', JSON.stringify(resources));
+        }
+
+        function autoSave() {
+            saveTasks();
+            saveNotes();
+            saveGrades();
+            saveResources();
+            localStorage.setItem('sessionsCompleted', sessionsCompleted.toString());
+        }
+
+        // Date and Time Functions
+        function displayCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'No due date';
+            const options = { month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+
+        function formatDateTime(dateString) {
+            return new Date(dateString).toLocaleString();
+        }
+
+        // Task Manager Functions
+        function addTask() {
+            const taskInput = document.getElementById('taskInput');
+            const taskDate = document.getElementById('taskDate');
+            const taskPriority = document.getElementById('taskPriority');
+            
+            if (taskInput.value.trim() === '') {
+                alert('Please enter a task description!');
+                return;
+            }
+            
+            const task = {
+                id: Date.now(),
+                text: taskInput.value.trim(),
+                dueDate: taskDate.value,
+                priority: taskPriority.value,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            tasks.push(task);
+            saveTasks();
+            renderTasks();
+            updateStats();
+            
+            taskInput.value = '';
+            taskDate.value = '';
+            taskPriority.value = 'medium';
+        }
+
+        function renderTasks(filter = 'all') {
+            const taskList = document.getElementById('taskList');
+            let filteredTasks = tasks;
+            
+            if (filter === 'high') {
+                filteredTasks = tasks.filter(task => task.priority === 'high' && !task.completed);
+            } else if (filter === 'today') {
+                const today = new Date().toISOString().split('T')[0];
+                filteredTasks = tasks.filter(task => task.dueDate === today && !task.completed);
+            } else if (filter === 'active') {
+                filteredTasks = tasks.filter(task => !task.completed);
+            }
+            
+            if (filteredTasks.length === 0) {
+                taskList.innerHTML = '<p>No tasks found.</p>';
+                return;
+            }
+            
+            taskList.innerHTML = filteredTasks.map(task => `
+                <div class="task-item ${task.priority} ${task.completed ? 'completed' : ''}">
+                    <div>
+                        <h4>${task.text}</h4>
+                        <p>Due: ${formatDate(task.dueDate)} | Priority: ${task.priority}</p>
+                    </div>
+                    <div class="task-actions">
+                        ${!task.completed ? 
+                            `<button class="complete-btn" onclick="toggleTask(${task.id})">✓</button>` : 
+                            `<button onclick="toggleTask(${task.id})">↶</button>`
+                        }
+                        <button class="delete-btn" onclick="deleteTask(${task.id})">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleTask(taskId) {
+            tasks = tasks.map(task => 
+                task.id === taskId ? { ...task, completed: !task.completed } : task
+            );
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+
+        function deleteTask(taskId) {
+            tasks = tasks.filter(task => task.id !== taskId);
+            saveTasks();
+            renderTasks();
+            updateStats();
+        }
+
+        function filterTasks(filter) {
+            document.querySelectorAll('.task-filters button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderTasks(filter);
+        }
+
+        // Pomodoro Timer Functions
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timer = setInterval(updateTimer, 1000);
+                document.getElementById('startBtn').disabled = true;
+            }
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timer);
+            document.getElementById('startBtn').disabled = false;
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            setTimerMode(currentMode);
+        }
+
+        function setTimerMode(mode) {
+            currentMode = mode;
+            pauseTimer();
+            
+            switch(mode) {
+                case 'focus':
+                    timeLeft = 25 * 60;
+                    break;
+                case 'break':
+                    timeLeft = 5 * 60;
+                    break;
+                case 'longBreak':
+                    timeLeft = 15 * 60;
+                    break;
+            }
+            
+            updateDisplay();
+            
+            document.querySelectorAll('.timer-modes button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function updateTimer() {
+            timeLeft--;
+            updateDisplay();
+            
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                isRunning = false;
+                document.getElementById('startBtn').disabled = false;
+                
+                if (currentMode === 'focus') {
+                    sessionsCompleted++;
+                    document.getElementById('sessionsCount').textContent = sessionsCompleted;
+                    alert('Focus session complete! Time for a break.');
+                    setTimerMode('break');
+                } else {
+                    alert('Break over! Ready to focus again?');
+                    setTimerMode('focus');
+                }
+                autoSave();
+            }
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Notes Functions
+        function saveNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const content = document.getElementById('noteContent').value.trim();
+            const category = document.getElementById('noteCategory').value;
+            
+            if (!title || !content) {
+                alert('Please enter both title and content!');
+                return;
+            }
+            
+            const note = {
+                id: Date.now(),
+                title,
+                content,
+                category,
+                createdAt: new Date().toISOString()
+            };
+            
+            notes.unshift(note);
+            saveNotes();
+            renderNotes();
+            updateStats();
+            clearNoteForm();
+        }
+
+        function renderNotes(filter = 'all') {
+            const notesList = document.getElementById('notesList');
+            const filteredNotes = filter === 'all' ? notes : notes.filter(note => note.category === filter);
+            
+            if (filteredNotes.length === 0) {
+                notesList.innerHTML = '<p>No notes yet. Create your first note!</p>';
+                return;
+            }
+            
+            notesList.innerHTML = filteredNotes.map(note => `
+                <div class="note-item">
+                    <h4>${note.title}</h4>
+                    <p>${note.content}</p>
+                    <div class="note-meta">
+                        <span class="note-category">${note.category}</span>
+                        <span class="note-date">${formatDateTime(note.createdAt)}</span>
+                    </div>
+                    <button onclick="deleteNote(${note.id})" style="margin-top: 10px; padding: 5px 10px; background: #e74c3c; color: white; border: none; border-radius: 3px; cursor: pointer;">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteNote(noteId) {
+            notes = notes.filter(note => note.id !== noteId);
+            saveNotes();
+            renderNotes();
+            updateStats();
+        }
+
+        function clearNoteForm() {
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            document.getElementById('noteCategory').value = 'general';
+        }
+
+        // Grade Calculator Functions
+        function addGrade() {
+            const subject = document.getElementById('subjectName').value.trim();
+            const score = parseFloat(document.getElementById('assignmentScore').value);
+            const total = parseFloat(document.getElementById('totalPoints').value);
+            
+            if (!subject || isNaN(score) || isNaN(total) || total === 0) {
+                alert('Please fill all fields correctly!');
+                return;
+            }
+            
+            const percentage = (score / total) * 100;
+            const grade = {
+                id: Date.now(),
+                subject,
+                score,
+                total,
+                percentage: Math.round(percentage * 100) / 100,
+                createdAt: new Date().toISOString()
+            };
+            
+            grades.push(grade);
+            saveGrades();
+            renderGrades();
+            updateGradeStats();
+            updateStats();
+            clearGradeForm();
+        }
+
+        function renderGrades() {
+            const gradesList = document.getElementById('gradesList');
+            
+            if (grades.length === 0) {
+                gradesList.innerHTML = '<p>No grades recorded yet.</p>';
+                return;
+            }
+            
+            gradesList.innerHTML = grades.map(grade => `
+                <div class="grade-item">
+                    <div>
+                        <h4>${grade.subject}</h4>
+                        <p>${grade.score}/${grade.total} points</p>
+                    </div>
+                    <div class="grade-percentage ${getGradeClass(grade.percentage)}">
+                        ${grade.percentage}%
+                    </div>
+                    <button onclick="deleteGrade(${grade.id})" style="margin-left: 10px; padding: 5px 10px; background: #e74c3c; color: white; border: none; border-radius: 3px; cursor: pointer;">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function getGradeClass(percentage) {
+            if (percentage >= 90) return 'grade-a';
+            if (percentage >= 80) return 'grade-b';
+            if (percentage >= 70) return 'grade-c';
+            if (percentage >= 60) return 'grade-d';
+            return 'grade-f';
+        }
+
+        function deleteGrade(gradeId) {
+            grades = grades.filter(grade => grade.id !== gradeId);
+            saveGrades();
+            renderGrades();
+            updateGradeStats();
+            updateStats();
+        }
+
+        function updateGradeStats() {
+            const gradeStats = document.getElementById('gradeStats');
+            
+            if (grades.length === 0) {
+                gradeStats.innerHTML = '<p>No grades recorded yet.</p>';
+                return;
+            }
+            
+            const overallAverage = grades.reduce((sum, grade) => sum + grade.percentage, 0) / grades.length;
+            const subjects = [...new Set(grades.map(grade => grade.subject))];
+            
+            let statsHTML = `
+                <h3>Overall Average: <span class="${getGradeClass(overallAverage)}">${overallAverage.toFixed(1)}%</span></h3>
+                <div class="subject-breakdown">
+                    <h4>Subject Averages:</h4>
+            `;
+            
+            subjects.forEach(subject => {
+                const subjectGrades = grades.filter(grade => grade.subject === subject);
+                const subjectAverage = subjectGrades.reduce((sum, grade) => sum + grade.percentage, 0) / subjectGrades.length;
+                statsHTML += `
+                    <p>${subject}: <span class="${getGradeClass(subjectAverage)}">${subjectAverage.toFixed(1)}%</span> (${subjectGrades.length} assignments)</p>
+                `;
+            });
+            
+            statsHTML += '</div>';
+            gradeStats.innerHTML = statsHTML;
+        }
+
+        function clearGradeForm() {
+            document.getElementById('subjectName').value = '';
+            document.getElementById('assignmentScore').value = '';
+            document.getElementById('totalPoints').value = '';
+        }
+
+        // Resource Library Functions
+        function addResource() {
+            const name = document.getElementById('resourceName').value.trim();
+            const url = document.getElementById('resourceUrl').value.trim();
+            const type = document.getElementById('resourceType').value;
+            const subject = document.getElementById('resourceSubject').value;
+            
+            if (!name || !url) {
+                alert('Please fill all fields!');
+                return;
+            }
+            
+            const resource = {
+                id: Date.now(),
+                name,
+                url: url.startsWith('http') ? url : 'https://' + url,
+                type,
+                subject,
+                createdAt: new Date().toISOString()
+            };
+            
+            resources.push(resource);
+            saveResources();
+            renderResources();
+            clearResourceForm();
+        }
+
+        function renderResources(filter = 'all') {
+            const resourcesGrid = document.getElementById('resourcesGrid');
+            const filteredResources = filter === 'all' ? resources : resources.filter(resource => resource.subject === filter);
+            
+            if (filteredResources.length === 0) {
+                resourcesGrid.innerHTML = '<p>No resources added yet.</p>';
+                return;
+            }
+            
+            resourcesGrid.innerHTML = filteredResources.map(resource => `
+                <div class="resource-item">
+                    <a href="${resource.url}" target="_blank" rel="noopener noreferrer">${resource.name}</a>
+                    <div class="resource-meta">
+                        <span>Type: ${resource.type}</span> • 
+                        <span>Subject: ${resource.subject}</span>
+                    </div>
+                    <button onclick="deleteResource(${resource.id})" style="margin-top: 10px; padding: 5px 10px; background: #e74c3c; color: white; border: none; border-radius: 3px; cursor: pointer;">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteResource(resourceId) {
+            resources = resources.filter(resource => resource.id !== resourceId);
+            saveResources();
+            renderResources();
+        }
+
+        function clearResourceForm() {
+            document.getElementById('resourceName').value = '';
+            document.getElementById('resourceUrl').value = '';
+            document.getElementById('resourceType').value = 'website';
+            document.getElementById('resourceSubject').value = 'general';
+        }
+
+        // Stats and Utilities
+        function updateStats() {
+            const pendingTasks = tasks.filter(task => !task.completed).length;
+            const totalNotes = notes.length;
+            
+            document.getElementById('pendingTasks').textContent = pendingTasks;
+            document.getElementById('totalNotes').textContent = totalNotes;
+            document.getElementById('focusSessions').textContent = sessionsCompleted;
+            
+            if (grades.length > 0) {
+                const average = grades.reduce((sum, grade) => sum + grade.percentage, 0) / grades.length;
+                document.getElementById('averageGrade').textContent = `${average.toFixed(1)}%`;
+                document.getElementById('averageGrade').className = `stat-number ${getGradeClass(average)}`;
+            } else {
+                document.getElementById('averageGrade').textContent = '-';
+            }
+        }
+
+        function checkDueDates() {
+            const today = new Date().toISOString().split('T')[0];
+            const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            
+            const dueToday = tasks.filter(task => !task.completed && task.dueDate === today);
+            const dueTomorrow = tasks.filter(task => !task.completed && task.dueDate === tomorrow);
+            
+            if (dueToday.length > 0) {
+                showNotification(`You have ${dueToday.length} task(s) due today!`);
+            } else if (dueTomorrow.length > 0) {
+                showNotification(`You have ${dueTomorrow.length} task(s) due tomorrow!`);
+            }
+        }
+
+        function showNotification(message) {
+            if (!("Notification" in window)) return;
+            
+            if (Notification.permission === "granted") {
+                new Notification(message);
+            } else if (Notification.permission !== "denied") {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        new Notification(message);
+                    }
+                });
+            }
+        }
+
+        // Data Export/Import Functions
+        function exportAllData() {
+            const allData = {
+                tasks: tasks,
+                notes: notes,
+                grades: grades,
+                resources: resources,
+                sessionsCompleted: sessionsCompleted,
+                exportedAt: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const dataStr = JSON.stringify(allData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `school-dashboard-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (confirm('This will replace all your current data. Continue?')) {
+                        tasks = importedData.tasks || [];
+                        notes = importedData.notes || [];
+                        grades = importedData.grades || [];
+                        resources = importedData.resources || [];
+                        sessionsCompleted = importedData.sessionsCompleted || 0;
+                        
+                        autoSave();
+                        initDashboard();
+                        alert('Data imported successfully!');
+                    }
+                } catch (error) {
+                    alert('Error importing file. Please check the file format.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to delete ALL data? This cannot be undone!')) {
+                localStorage.clear();
+                tasks = [];
+                notes = [];
+                grades = [];
+                resources = [];
+                sessionsCompleted = 0;
+                
+                initDashboard();
+                alert('All data cleared!');
+            }
+        }
+
+        // Initialize the dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initDashboard);
+
+        // Request notification permission
+        if ("Notification" in window) {
+            Notification.requestPermission();
+        }
+    </script>
+</body>
+</html>
